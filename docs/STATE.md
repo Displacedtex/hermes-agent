@@ -4,11 +4,11 @@ Last updated: 2026-11-06 by Codex after local runtime repair.
 
 ## Installed runtime
 
-- Hermes Agent v0.22.7 (2026.9.24), stable, local commit `b200f5bc60e3`.
+- Hermes Agent v0.23.0 (2026.9.24), stable, local commit `2bd378ed1b8d`.
 - Install: `/Users/ryangherardi/.hermes/hermes-agent` (git install, detached at the pinned release).
 - Python 3.14.9; config schema v52.
-- Default, `marketscout`, and `realestate` gateways are launchd-supervised and running.
-- Default gateway serves Telegram plus the local webhook listener; the two specialty profiles serve Telegram.
+- One launchd-supervised multiplexed gateway serves all fifteen homes: default plus fourteen named profiles.
+- Default serves Telegram and the shared webhook listener; profile callbacks use `/p/<profile>/webhooks/<route>`.
 - `hermes doctor` passes core runtime, config, API-connectivity, database, tool, and memory-provider checks.
 
 ## 2026-11-06 repair
@@ -17,16 +17,21 @@ Last updated: 2026-11-06 by Codex after local runtime repair.
 - Built-in update recovery completed Python/Node preparation, rebuilt TUI/web/desktop assets, refreshed the model catalog and skills, and restarted the three live gateways.
 - Fourteen profile configs stored `telegram.channel_prompts` as an ignored quoted JSON string. They now store a YAML mapping with a string prompt, preserving each profile's intended skill routing.
 - Rollback copies: `~/.hermes/config-repair-backups/2026-11-06-channel-prompts/`.
+- Official stable update completed from v0.22.7 to v0.23.0 with full backup `~/.hermes/backups/pre-update-2026-11-06-152850.zip`.
+- Hermes migrated the three standalone gateway services to one multiplexed default service and removed the obsolete MarketScout and real-estate plists.
+- Official Holographic, Home Assistant, and Spotify catalog pins are current across applicable profile homes.
+- `hermes-session-reset-policy` is enabled, and Doctor confirms `session_reset.mode: both` is applied.
 
 ## Verification
 
 - All fourteen repaired values load as non-empty `dict[str, str]` mappings.
-- MarketScout and real-estate logs confirm Telegram `getUpdates` progression and a running gateway after restart.
-- One-shot inference returned `HERMES_SMOKE_OK` through default, MarketScout, and real-estate profiles.
+- `hermes update --check` reports stable v0.23.0 is current; every profile reports current plugin pins.
+- Plugin Doctor passes the reset-policy, Holographic, Home Assistant, and Spotify plugins.
+- All fifteen profile homes resolve to the same live gateway PID; one-shot inference returned `HERMES_023_OK` through default, MarketScout, and real-estate.
 - No equity-trader code, owner process, credentials, schedules, or security settings were changed.
 
 ## Known non-blocking warnings
 
 - Optional providers/tools are unconfigured; Nous Portal has an invalid refresh token but configured primary providers work.
-- Upstream npm lockfiles currently report high/moderate advisories; Hermes doctor says to wait for upstream lockfile updates.
-- Standalone specialty gateway topology remains intentional and was not migrated to multiplex mode.
+- Root and web npm trees retain moderate upstream advisories; the TUI tree is clear.
+- `~/.hermes/cache/uv/` is 1.2 GB outside Hermes pruners; no deletion was authorized or performed.
