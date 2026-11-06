@@ -19,12 +19,14 @@ From: Codex, 2026-11-06.
 - MarketScout and real-estate Telegram polling progressed after their final restart.
 - `hermes update --check` and all profile plugin checks report current; the four updated plugins pass Plugin Doctor.
 - All fifteen homes resolve to one gateway PID, and default, MarketScout and real-estate returned `HERMES_023_OK` after migration.
+- A caller audit found no exact `localhost:8644` references in local projects, launchd, Hermes scripts or cron; MarketScout/real-estate webhooks are disabled, and no profile has a subscription file. The default listener still owns its six unprefixed routes.
 
 ## Unverified / intentionally unchanged
 
 - No Telegram message was injected as a user, so inbound user-to-bot delivery was not fabricated for testing.
 - Optional missing providers/tools, the invalid unused Nous Portal refresh token and moderate upstream npm advisories were not changed.
 - The 1.2 GB Hermes uv cache remains untouched because cleanup is not required for runtime correctness and deletion was not authorized.
+- No webhook client was changed because no stale local client or retired profile-port dependency was found.
 
 ## Exact next step
 

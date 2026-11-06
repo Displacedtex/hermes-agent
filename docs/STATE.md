@@ -28,6 +28,7 @@ Last updated: 2026-11-06 by Codex after local runtime repair.
 - `hermes update --check` reports stable v0.23.0 is current; every profile reports current plugin pins.
 - Plugin Doctor passes the reset-policy, Holographic, Home Assistant, and Spotify plugins.
 - All fifteen profile homes resolve to the same live gateway PID; one-shot inference returned `HERMES_023_OK` through default, MarketScout, and real-estate.
+- Webhook migration audit found no local caller on a retired profile port and no profile-local subscription store. The six default routes remain on `127.0.0.1:8644`; a read-only GET probe returned 405 on the unchanged route, proving it is registered.
 - No equity-trader code, owner process, credentials, schedules, or security settings were changed.
 
 ## Known non-blocking warnings
