@@ -1,6 +1,8 @@
 import json
 import os
+import sys
 import time
+import types
 from pathlib import Path
 
 from watcher import json_to_md
@@ -120,3 +122,23 @@ def test_parse_request_dump_uses_nested_messages_only(tmp_path):
     assert "remember this fact" in record.transcript
     assert "Bearer secret" not in record.transcript
     assert "secret system prompt" not in record.transcript
+
+
+def test_extract_with_claude_stops_on_auth_failure(monkeypatch):
+    class FakeMessages:
+        def create(self, **_kwargs):
+            raise Exception("Error code: 401 - authentication_error: API key is invalid")
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.messages = FakeMessages()
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-invalid")
+    monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=FakeClient))
+
+    try:
+        json_to_md.extract_with_claude("hello", "fake-model")
+    except SystemExit as exc:
+        assert "authentication failed" in str(exc)
+    else:
+        raise AssertionError("expected watcher to stop on authentication failure")

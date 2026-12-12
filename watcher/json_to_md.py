@@ -202,16 +202,22 @@ def extract_with_claude(transcript: str, model: str) -> dict[str, list[str]]:
         raise RuntimeError("ANTHROPIC_API_KEY is not set in the environment or ~/.hermes/.env.")
 
     client = Anthropic(api_key=api_key)
-    response = client.messages.create(
-        model=model,
-        max_tokens=2000,
-        messages=[
-            {
-                "role": "user",
-                "content": f"{EXTRACTION_PROMPT}\n\n---\nConversation:\n{transcript[:50000]}",
-            }
-        ],
-    )
+    try:
+        response = client.messages.create(
+            model=model,
+            max_tokens=2000,
+            messages=[
+                {
+                    "role": "user",
+                    "content": f"{EXTRACTION_PROMPT}\n\n---\nConversation:\n{transcript[:50000]}",
+                }
+            ],
+        )
+    except Exception as exc:
+        text = str(exc).lower()
+        if "401" in text and "authentication" in text:
+            raise SystemExit("ANTHROPIC_API_KEY authentication failed; stopping watcher") from exc
+        raise
     raw = response.content[0].text
     return normalize_extraction(json.loads(strip_json_fence(raw)))
 
